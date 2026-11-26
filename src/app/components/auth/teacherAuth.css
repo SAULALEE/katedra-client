@@ -1,4 +1,25 @@
 /* Shared styles for teacher auth screens (login, recovery, password change). */
+/* Color tokens: teacher (emerald) by default; the student portal sets data-accent="violet". */
+.kt-page {
+  --kt-accent: #10B981;
+  --kt-accent-strong: #059669;
+  --kt-accent-rgb: 16, 185, 129;
+  --kt-page-bg: radial-gradient(130% 135% at 12% 6%, #1E3A8A 0%, #2563EB 22%, #06B6D4 42%, #10B981 66%, #34D399 86%, #FCD34D 112%);
+  --kt-left-bg: linear-gradient(165deg, #ECFDF5 0%, #F0FDFA 46%, #FEFCE8 100%);
+  --kt-blob-1: 52, 211, 153;
+  --kt-blob-2: 252, 211, 77;
+  --kt-blob-3: 6, 182, 212;
+}
+.kt-page[data-accent="violet"] {
+  --kt-accent: #7C3AED;
+  --kt-accent-strong: #6D28D9;
+  --kt-accent-rgb: 124, 58, 237;
+  --kt-page-bg: radial-gradient(130% 135% at 12% 6%, #1E1B4B 0%, #4338CA 22%, #6D28D9 42%, #8B5CF6 66%, #C084FC 86%, #F9A8D4 112%);
+  --kt-left-bg: linear-gradient(165deg, #F5F3FF 0%, #FAF5FF 46%, #FDF2F8 100%);
+  --kt-blob-1: 167, 139, 250;
+  --kt-blob-2: 249, 168, 212;
+  --kt-blob-3: 99, 102, 241;
+}
 @keyframes blobFloat {
   0%, 100% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(28px, -34px) scale(1.12); }
@@ -80,9 +101,9 @@
   outline: none;
 }
 .kt-input:focus {
-  border-color: #10B981;
+  border-color: var(--kt-accent);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, .15);
+  box-shadow: 0 0 0 4px rgba(var(--kt-accent-rgb), .15);
 }
 .kt-oauth-btn {
   flex: 1;
@@ -111,14 +132,14 @@
   height: 50px;
   border: none;
   border-radius: 11px;
-  background: linear-gradient(150deg, #10B981, #059669);
+  background: linear-gradient(150deg, var(--kt-accent), var(--kt-accent-strong));
   color: #fff;
   cursor: pointer;
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
   font-size: 15px;
   letter-spacing: .2px;
-  box-shadow: 0 12px 26px -10px rgba(16, 185, 129, .75);
+  box-shadow: 0 12px 26px -10px rgba(var(--kt-accent-rgb), .75);
   transition: transform .18s, box-shadow .25s;
   display: flex;
   align-items: center;
@@ -127,7 +148,7 @@
 }
 .kt-submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 18px 32px -10px rgba(16, 185, 129, .8);
+  box-shadow: 0 18px 32px -10px rgba(var(--kt-accent-rgb), .8);
 }
 .kt-submit-btn:active:not(:disabled) {
   transform: translateY(0);
@@ -201,7 +222,7 @@
   font-family: 'Manrope', sans-serif;
   font-weight: 700;
   font-size: 12px;
-  color: #059669;
+  color: var(--kt-accent-strong);
   text-decoration: none;
 }
 .kt-text-link:hover {
@@ -220,7 +241,7 @@
 .kt-checkbox-label input {
   width: 16px;
   height: 16px;
-  accent-color: #10B981;
+  accent-color: var(--kt-accent);
   cursor: pointer;
 }
 @media (max-width: 860px) {
