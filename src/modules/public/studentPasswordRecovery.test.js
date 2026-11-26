@@ -61,7 +61,7 @@ test('envia recuperacion y restablecimiento a la API sin persistir el token', as
     await resetStudentPassword('token-privado', 'nueva-secreta');
 
     assert.deepEqual(requests, [
-      { url: '/auth/password/forgot', data: { email: 'alumna@escuela.edu' } },
+      { url: '/auth/password/forgot', data: { email: 'alumna@escuela.edu', portal: 'alumnos' } },
       { url: '/auth/password/reset', data: { token: 'token-privado', newPassword: 'nueva-secreta' } }
     ]);
     assert.equal(persistedValues, 0);

@@ -18,8 +18,8 @@ export function validatePasswordReset(password, confirmPassword) {
 }
 
 // The backend always answers 202 for /forgot, so callers must show a neutral message.
-export const requestPasswordReset = async (email) => {
-  await api.post('/auth/password/forgot', { email });
+export const requestPasswordReset = async (email, { portal } = {}) => {
+  await api.post('/auth/password/forgot', portal ? { email, portal } : { email });
 };
 
 export const resetPassword = async (token, newPassword) => {
