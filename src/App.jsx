@@ -3,9 +3,11 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Landing from './app/pages/Landing';
 import StudentLanding from './modules/public/pages/StudentLanding';
 import StudentLayout from './modules/public/components/StudentLayout';
-import { StudentAccountPage, StudentAuthPage, StudentRecoveryPage, StudentPasswordResetPage, StudentSearchPage, StudentContactPage, StudentSitemapPage, StudentMissingPage } from './modules/public/pages/StudentPages';
+import { StudentAuthPage, StudentRecoveryPage, StudentPasswordResetPage, StudentSearchPage, StudentContactPage, StudentSitemapPage, StudentMissingPage } from './modules/public/pages/StudentPages';
 import Dashboard from './modules/teacher/pages/Dashboard';
 import StudentPanel from './modules/student/pages/StudentPanel';
+import StudentClasses from './modules/student/pages/StudentClasses';
+import StudentAccount from './modules/student/pages/StudentAccount';
 import Generator from './modules/teacher/pages/Generator';
 import Login from './app/pages/Login';
 import Register from './app/pages/Register';
@@ -61,14 +63,30 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/alumnos/clases"
+          element={
+            <ProtectedRoute allowedRoles={['ROLE_ALUMNO']} loginPath="/alumnos/iniciar-sesion">
+              <StudentClasses />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/alumnos/mi-cuenta"
+          element={
+            <ProtectedRoute allowedRoles={['ROLE_ALUMNO']} loginPath="/alumnos/iniciar-sesion">
+              <StudentAccount />
+            </ProtectedRoute>
+          }
+        />
+        {/* Student auth screens are full-screen, like the teacher ones (no public header/footer). */}
+        <Route path="/alumnos/iniciar-sesion" element={<StudentAuthPage key="login" mode="login" />} />
+        <Route path="/alumnos/crear-cuenta" element={<StudentAuthPage key="register" mode="register" />} />
+        <Route path="/alumnos/recuperar-contrasena" element={<StudentRecoveryPage />} />
+        <Route path="/alumnos/restablecer-contrasena" element={<StudentPasswordResetPage />} />
         <Route path="/alumnos" element={<StudentLayout />}>
           <Route index element={<StudentLanding />} />
           <Route path="forms" element={<StudentMissingPage forms />} />
-          <Route path="iniciar-sesion" element={<StudentAuthPage key="login" mode="login" />} />
-          <Route path="crear-cuenta" element={<StudentAuthPage key="register" mode="register" />} />
-          <Route path="mi-cuenta" element={<ProtectedRoute allowedRoles={['ROLE_ALUMNO']} loginPath="/alumnos/iniciar-sesion"><StudentAccountPage /></ProtectedRoute>} />
-          <Route path="recuperar-contrasena" element={<StudentRecoveryPage />} />
-          <Route path="restablecer-contrasena" element={<StudentPasswordResetPage />} />
           <Route path="buscar" element={<StudentSearchPage />} />
           <Route path="contacto" element={<StudentContactPage />} />
           <Route path="mapa-del-sitio" element={<StudentSitemapPage />} />

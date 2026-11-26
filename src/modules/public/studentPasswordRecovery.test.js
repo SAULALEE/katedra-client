@@ -32,9 +32,10 @@ test('la pantalla de recuperacion y su ruta no persisten ni exponen el token', a
   assert.match(pages, /resetStudentPassword/);
   assert.match(pages, /Elige una nueva contrase/);
   assert.match(pages, /role="status"/);
-  assert.match(pages, /role="alert"/);
+  // Errors render through the shared AuthMessage, which carries role="alert".
+  assert.match(pages, /<AuthMessage>\{error/);
   assert.doesNotMatch(pages, /localStorage|sessionStorage|console\.(log|error)/);
-  assert.match(app, /path="restablecer-contrasena"/);
+  assert.match(app, /path="\/alumnos\/restablecer-contrasena"/);
   assert.match(apiClient, /url\.includes\('\/auth\/password\/forgot'\)/);
   assert.match(apiClient, /url\.includes\('\/auth\/password\/reset'\)/);
 });

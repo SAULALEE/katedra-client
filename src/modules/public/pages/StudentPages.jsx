@@ -1,10 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, ClipboardCheck, Eye, EyeOff, LockKeyhole, Mail, Map, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, Mail, Map, Search, Sparkles } from 'lucide-react';
 import { searchStudentContent, validateStudentAccess, validateStudentPasswordReset, validateStudentRecoveryEmail } from '../studentPortal.js';
 import { requestStudentPasswordReset, resetStudentPassword } from '../services/studentPasswordRecoveryService.js';
 import { useAuth } from '../../../app/hooks/useAuth.js';
-import StudentAuthFrame from '../components/StudentAuthFrame.jsx';
+import TeacherAuthShell, { AuthFooterLink, AuthLabel, AuthMessage, PasswordVisibilityToggle, SubmitButton } from '../../../app/components/auth/TeacherAuthShell';
+import StudentCharacter, { StudentMiniCharacter } from '../components/StudentCharacter.jsx';
+import { STUDENT_FAQ_LINK, STUDENT_LINKS } from '../components/landing/studentLandingContent';
+
+// Same shell as the teacher auth screens; only the accent, character and nav change.
+const STUDENT_SHELL = {
+  accent: 'violet',
+  character: StudentCharacter,
+  miniCharacter: StudentMiniCharacter,
+  navLinks: [...STUDENT_LINKS, STUDENT_FAQ_LINK].map(({ label, to }) => [label, to]),
+  homePath: '/alumnos',
+  brandSuffix: 'Alumnos'
+};
+const LOGIN_ACTION = { label: 'Iniciar sesión', to: '/alumnos/iniciar-sesion' };
+const REGISTER_ACTION = { label: 'Registrarse', to: '/alumnos/crear-cuenta' };
 
 function PageHeading({ eyebrow, title, description, icon: Icon }) {
   return <div className="sl-portal-heading">
@@ -25,6 +39,9 @@ export function StudentAuthPage({ mode }) {
   const [fields, setFields] = useState({ nombre: '', email: '', password: '', confirmPassword: '' });
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const focusHandlers = { onFocus: () => setIsFocused(true), onBlur: () => setIsFocused(false) };
   const update = (field, value) => {
     setFields((current) => ({ ...current, [field]: value }));
     setError('');
@@ -45,39 +62,50 @@ export function StudentAuthPage({ mode }) {
     else setFields((current) => ({ ...current, password: '', confirmPassword: '' }));
   };
 
-  return <StudentAuthFrame
-    eyebrow="Katedra Alumnos"
-    headline={register ? 'Crea tu cuenta de alumno.' : 'Entra a tu cuenta.'}
+  return <TeacherAuthShell
+    {...STUDENT_SHELL}
+    navAction={register ? LOGIN_ACTION : REGISTER_ACTION}
+    eyebrow={register ? 'Únete a Katedra Alumnos' : 'Qué bueno verte de nuevo'}
+    headline={register ? <>Tus clases,<br />en un solo lugar.</> : <>Aprende a tu ritmo<br />con tus clases.</>}
     lead={register ? 'Solo necesitas tu nombre, correo y una contraseña.' : 'Revisa tus clases, entregas y retroalimentación en un solo lugar.'}
     title={register ? 'Crea tu cuenta' : 'Inicia sesión en tu cuenta'}
     description={register ? 'Empieza a aprender con Katedra.' : 'Bienvenido de nuevo. Continúa con tus clases.'}
+    excited={isFocused}
   >
-    <form onSubmit={submit} noValidate>
-      {register && <div className="sl-portal-field"><label htmlFor="sl-auth-name">Nombre completo</label><input id="sl-auth-name" type="text" autoComplete="name" value={fields.nombre} onChange={(event) => update('nombre', event.target.value)} placeholder="Tu nombre" disabled={loading} /></div>}
-      <div className="sl-portal-field"><label htmlFor="sl-auth-email">Correo electrónico</label><input id="sl-auth-email" type="email" autoComplete="email" value={fields.email} onChange={(event) => update('email', event.target.value)} placeholder="tu@escuela.edu" disabled={loading} /></div>
-      <div className="sl-portal-field">
-        <div className="sl-portal-label-row"><label htmlFor="sl-auth-password">Contraseña</label>{!register && <Link to="/alumnos/recuperar-contrasena">¿La olvidaste?</Link>}</div>
-        <div className="sl-portal-password-wrap"><input id="sl-auth-password" type={showPassword ? 'text' : 'password'} autoComplete={register ? 'new-password' : 'current-password'} value={fields.password} onChange={(event) => update('password', event.target.value)} placeholder={register ? 'Mínimo 8 caracteres' : 'Tu contraseña'} disabled={loading} /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+    <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+      {register && <div>
+        <AuthLabel htmlFor="sl-auth-name">Nombre completo</AuthLabel>
+        <input id="sl-auth-name" type="text" autoComplete="name" value={fields.nombre} onChange={(event) => update('nombre', event.target.value)} {...focusHandlers} placeholder="Tu nombre" className="kt-input" disabled={loading} />
+      </div>}
+      <div>
+        <AuthLabel htmlFor="sl-auth-email">Correo electrónico</AuthLabel>
+        <input id="sl-auth-email" type="email" autoComplete="email" value={fields.email} onChange={(event) => update('email', event.target.value)} {...focusHandlers} placeholder="tucorreo@escuela.edu" className="kt-input" disabled={loading} />
       </div>
-      {register && <div className="sl-portal-field"><label htmlFor="sl-auth-confirm">Confirmar contraseña</label><input id="sl-auth-confirm" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={fields.confirmPassword} onChange={(event) => update('confirmPassword', event.target.value)} placeholder="Repite la contraseña" disabled={loading} /></div>}
-      {(error || authError) && <p className="sl-portal-error" role="alert">{error || authError}</p>}
-      <button className="sl-portal-primary" type="submit" disabled={loading}>{loading ? 'Un momento…' : register ? 'Crear cuenta' : 'Iniciar sesión'} <ArrowRight size={17} aria-hidden="true" /></button>
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <AuthLabel htmlFor="sl-auth-password">Contraseña</AuthLabel>
+          {!register && <Link to="/alumnos/recuperar-contrasena" className="kt-text-link">¿La olvidaste?</Link>}
+        </div>
+        <div style={{ position: 'relative' }}>
+          <input id="sl-auth-password" type={showPassword ? 'text' : 'password'} autoComplete={register ? 'new-password' : 'current-password'} value={fields.password} onChange={(event) => update('password', event.target.value)} {...focusHandlers} placeholder={register ? 'Mínimo 8 caracteres' : '••••••••••'} className="kt-input" style={{ paddingRight: '44px' }} disabled={loading} />
+          <PasswordVisibilityToggle visible={showPassword} onToggle={() => setShowPassword(!showPassword)} />
+        </div>
+      </div>
+      {register && <div>
+        <AuthLabel htmlFor="sl-auth-confirm">Confirmar contraseña</AuthLabel>
+        <input id="sl-auth-confirm" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={fields.confirmPassword} onChange={(event) => update('confirmPassword', event.target.value)} {...focusHandlers} placeholder="Repite la contraseña" className="kt-input" disabled={loading} />
+      </div>}
+      {!register && <label className="kt-checkbox-label" style={{ margin: '5px 0 10px' }}>
+        <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} />
+        Mantener sesión iniciada
+      </label>}
+      {(error || authError) && <AuthMessage>{error || authError}</AuthMessage>}
+      <div style={register ? { marginTop: '10px' } : undefined}>
+        <SubmitButton loading={loading} loadingLabel={register ? 'Creando cuenta…' : 'Iniciando sesión…'}>{register ? 'Crear cuenta' : 'Iniciar Sesión'}</SubmitButton>
+      </div>
     </form>
-    <p className="sl-portal-switch">{register ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'} <Link to={register ? '/alumnos/iniciar-sesion' : '/alumnos/crear-cuenta'}>{register ? 'Inicia sesión' : 'Crea una cuenta'}</Link></p>
-  </StudentAuthFrame>;
-}
-
-export function StudentAccountPage() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const signOut = async () => {
-    await logout();
-    navigate('/alumnos', { replace: true });
-  };
-  return <main id="contenido" className="sl-portal-main"><div className="sl-container sl-portal-narrow">
-    <PageHeading eyebrow="MI CUENTA" title={`Hola, ${user?.nombre?.split(' ')[0] || 'alumno'}.`} description="Tu cuenta de Katedra Alumnos está activa." icon={BookOpen} />
-    <div className="sl-portal-card"><h2>Tus datos</h2><p><strong>Nombre:</strong> {user?.nombre}</p><p><strong>Correo:</strong> {user?.email}</p><button className="sl-portal-primary" type="button" onClick={signOut}>Cerrar sesión</button></div>
-  </div></main>;
+    <AuthFooterLink prompt={register ? '¿Ya tienes cuenta?' : '¿Nuevo en Katedra?'} to={register ? '/alumnos/iniciar-sesion' : '/alumnos/crear-cuenta'}>{register ? 'Inicia sesión' : 'Crea una cuenta'}</AuthFooterLink>
+  </TeacherAuthShell>;
 }
 
 export function StudentRecoveryPage() {
@@ -85,6 +113,7 @@ export function StudentRecoveryPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -107,33 +136,40 @@ export function StudentRecoveryPage() {
     }
   };
 
-  return <StudentAuthFrame
+  return <TeacherAuthShell
+    {...STUDENT_SHELL}
+    navAction={LOGIN_ACTION}
     eyebrow="Recupera tu acceso"
-    icon={LockKeyhole}
-    headline="Vuelve a tus clases en un momento."
+    headline={<>Vuelve a tus clases<br />en un momento.</>}
     lead="Te enviaremos un enlace seguro para que elijas una contraseña nueva."
     title="Recupera tu contraseña"
     description="Escribe el correo de tu cuenta y te enviaremos un enlace."
+    excited={isFocused || sent}
   >
-    <form onSubmit={submit} noValidate>
-      <div className="sl-portal-field"><label htmlFor="sl-recovery-email">Correo electrónico</label><input id="sl-recovery-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); setSent(false); }} placeholder="tu@escuela.edu" disabled={loading} required /></div>
-      {error && <p role="alert" className="sl-portal-error">{error}</p>}
-      {sent && <p role="status" className="sl-portal-success">Si el correo corresponde a una cuenta, recibirás un enlace válido por 15 minutos.</p>}
-      <button className="sl-portal-primary" type="submit" disabled={loading}>{loading ? 'Enviando…' : 'Enviar enlace'} <ArrowRight size={17} aria-hidden="true" /></button>
+    <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+      <div>
+        <AuthLabel htmlFor="sl-recovery-email">Correo electrónico</AuthLabel>
+        <input id="sl-recovery-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); setSent(false); }} onFocus={() => setIsFocused(true)} onBlur={() => setIsFocused(false)} placeholder="tucorreo@escuela.edu" className="kt-input" disabled={loading} required />
+      </div>
+      {error && <AuthMessage>{error}</AuthMessage>}
+      {sent && <AuthMessage kind="success">Si el correo corresponde a una cuenta, recibirás un enlace válido por 15 minutos.</AuthMessage>}
+      <SubmitButton loading={loading} loadingLabel="Enviando…">Enviar enlace</SubmitButton>
     </form>
-    <p className="sl-portal-switch">¿La recordaste? <Link to="/alumnos/iniciar-sesion">Inicia sesión</Link></p>
-  </StudentAuthFrame>;
+    <AuthFooterLink prompt="¿La recordaste?" to="/alumnos/iniciar-sesion">Inicia sesión</AuthFooterLink>
+  </TeacherAuthShell>;
 }
 
 export function StudentPasswordResetPage() {
   const [searchParams] = useSearchParams();
   const tokenFromLink = searchParams.get('token') || '';
+  // Kept only in memory: never persisted, and removed from the address bar below.
   const [token, setToken] = useState(tokenFromLink);
   const [fields, setFields] = useState({ password: '', confirmPassword: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -142,11 +178,6 @@ export function StudentPasswordResetPage() {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!token) {
-      setError('El enlace no es válido o ya venció. Solicita uno nuevo.');
-      return;
-    }
-
     const validation = validateStudentPasswordReset(fields.password, fields.confirmPassword);
     if (validation) {
       setError(validation);
@@ -167,34 +198,46 @@ export function StudentPasswordResetPage() {
     }
   };
 
-  const frame = {
+  const shell = {
+    ...STUDENT_SHELL,
+    navAction: LOGIN_ACTION,
     eyebrow: 'Recupera tu acceso',
-    icon: LockKeyhole,
-    headline: 'Una contraseña nueva y sigues donde ibas.',
+    headline: <>Una contraseña nueva<br />y sigues donde ibas.</>,
     lead: 'Por seguridad, al cambiarla cerramos tus sesiones anteriores.'
   };
-  const backToLogin = <p className="sl-portal-switch"><Link to="/alumnos/iniciar-sesion">Volver al inicio de sesión</Link></p>;
 
-  if (success) return <StudentAuthFrame {...frame} title="Contraseña actualizada" description="Ya puedes iniciar sesión con tu nueva contraseña.">
-    <p role="status" className="sl-portal-success">Tu contraseña se actualizó.</p>
-    <Link className="sl-portal-primary sl-portal-block" to="/alumnos/iniciar-sesion">Ir al inicio de sesión <ArrowRight size={17} aria-hidden="true" /></Link>
-  </StudentAuthFrame>;
+  if (success) return <TeacherAuthShell {...shell} title="Contraseña actualizada" description="Ya puedes iniciar sesión con tu nueva contraseña." excited>
+    <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+      <AuthMessage kind="success">Tu contraseña se actualizó.</AuthMessage>
+      <button type="button" className="kt-submit-btn" onClick={() => navigate('/alumnos/iniciar-sesion', { replace: true })}>Ir al inicio de sesión</button>
+    </div>
+  </TeacherAuthShell>;
 
-  if (!token) return <StudentAuthFrame {...frame} title="Enlace no válido" description="El enlace no es válido o ya venció. Solicita uno nuevo.">
-    {error && <p role="alert" className="sl-portal-error">{error}</p>}
-    <Link className="sl-portal-primary sl-portal-block" to="/alumnos/recuperar-contrasena">Solicitar otro enlace <ArrowRight size={17} aria-hidden="true" /></Link>
-    {backToLogin}
-  </StudentAuthFrame>;
+  if (!token) return <TeacherAuthShell {...shell} title="Enlace no válido" description="El enlace no es válido o ya venció. Solicita uno nuevo.">
+    <button type="button" className="kt-submit-btn" onClick={() => navigate('/alumnos/recuperar-contrasena')}>Solicitar otro enlace</button>
+    <AuthFooterLink prompt="" to="/alumnos/iniciar-sesion">Volver al inicio de sesión</AuthFooterLink>
+  </TeacherAuthShell>;
 
-  return <StudentAuthFrame {...frame} title="Elige una nueva contraseña" description="Debe tener entre 8 y 100 caracteres.">
-    <form onSubmit={submit} noValidate>
-      <div className="sl-portal-field"><label htmlFor="sl-reset-password">Nueva contraseña</label><div className="sl-portal-password-wrap"><input id="sl-reset-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={fields.password} onChange={(event) => { setFields((current) => ({ ...current, password: event.target.value })); setError(''); }} placeholder="Mínimo 8 caracteres" disabled={loading} required /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></div>
-      <div className="sl-portal-field"><label htmlFor="sl-reset-confirm">Confirmar contraseña</label><input id="sl-reset-confirm" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={fields.confirmPassword} onChange={(event) => { setFields((current) => ({ ...current, confirmPassword: event.target.value })); setError(''); }} placeholder="Repite tu nueva contraseña" disabled={loading} required /></div>
-      {error && <p role="alert" className="sl-portal-error">{error}</p>}
-      <button className="sl-portal-primary" type="submit" disabled={loading}>{loading ? 'Guardando…' : 'Guardar contraseña'} <ArrowRight size={17} aria-hidden="true" /></button>
+  const focusHandlers = { onFocus: () => setIsFocused(true), onBlur: () => setIsFocused(false) };
+
+  return <TeacherAuthShell {...shell} title="Elige una nueva contraseña" description="Debe tener entre 8 y 100 caracteres." excited={isFocused}>
+    <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+      <div>
+        <AuthLabel htmlFor="sl-reset-password">Nueva contraseña</AuthLabel>
+        <div style={{ position: 'relative' }}>
+          <input id="sl-reset-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={fields.password} onChange={(event) => { setFields((current) => ({ ...current, password: event.target.value })); setError(''); }} {...focusHandlers} placeholder="Mínimo 8 caracteres" className="kt-input" style={{ paddingRight: '44px' }} disabled={loading} required />
+          <PasswordVisibilityToggle visible={showPassword} onToggle={() => setShowPassword(!showPassword)} />
+        </div>
+      </div>
+      <div>
+        <AuthLabel htmlFor="sl-reset-confirm">Confirmar contraseña</AuthLabel>
+        <input id="sl-reset-confirm" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={fields.confirmPassword} onChange={(event) => { setFields((current) => ({ ...current, confirmPassword: event.target.value })); setError(''); }} {...focusHandlers} placeholder="Repite tu nueva contraseña" className="kt-input" disabled={loading} required />
+      </div>
+      {error && <AuthMessage>{error}</AuthMessage>}
+      <SubmitButton loading={loading} loadingLabel="Guardando…">Guardar contraseña</SubmitButton>
     </form>
-    {backToLogin}
-  </StudentAuthFrame>;
+    <AuthFooterLink prompt="" to="/alumnos/iniciar-sesion">Volver al inicio de sesión</AuthFooterLink>
+  </TeacherAuthShell>;
 }
 
 function StudentSearchForm({ initialQuery, onSearch }) {

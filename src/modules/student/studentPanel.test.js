@@ -17,14 +17,30 @@ test('la ruta del panel exige ROLE_ALUMNO y usa el acceso de alumnos', async () 
   assert.match(app, /<StudentPanel\s*\/>/);
 });
 
-test('el panel muestra bienvenida y navegación a panel, cuenta y cierre de sesión', async () => {
-  const panel = await readProjectFile('./pages/StudentPanel.jsx');
+test('el shell del alumno usa la barra lateral del profesor con Inicio, Mis clases y Mi cuenta', async () => {
+  const shell = await readProjectFile('./components/StudentShell.jsx');
 
-  assert.match(panel, /Bienvenido a tus clases/);
-  assert.match(panel, /name: 'Panel'[\s\S]*path: '\/alumnos\/panel'/);
-  assert.match(panel, /name: 'Mi cuenta'[\s\S]*path: '\/alumnos\/mi-cuenta'/);
-  assert.match(panel, /<ResponsiveSidebar/);
-  assert.match(panel, /logoutPath="\/alumnos"/);
+  assert.match(shell, /name: 'Inicio'[\s\S]*path: '\/alumnos\/panel'/);
+  assert.match(shell, /name: 'Mis clases'[\s\S]*path: '\/alumnos\/clases'/);
+  assert.match(shell, /name: 'Mi cuenta'[\s\S]*path: '\/alumnos\/mi-cuenta'/);
+  assert.match(shell, /<ResponsiveSidebar/);
+  assert.match(shell, /logoutPath="\/alumnos"/);
+  assert.match(shell, /data-accent="violet"/);
+});
+
+test('Inicio da la bienvenida y las páginas del panel usan el shell', async () => {
+  const home = await readProjectFile('./pages/StudentPanel.jsx');
+  const classes = await readProjectFile('./pages/StudentClasses.jsx');
+  const account = await readProjectFile('./pages/StudentAccount.jsx');
+  const app = await readProjectFile('../../App.jsx');
+
+  assert.match(home, /Bienvenid/);
+  for (const page of [home, classes, account]) assert.match(page, /<StudentShell/);
+  assert.match(account, /student\.email/);
+  assert.match(app, /path="\/alumnos\/clases"/);
+  assert.match(app, /path="\/alumnos\/mi-cuenta"/);
+  assert.match(app, /<StudentClasses\s*\/>/);
+  assert.match(app, /<StudentAccount\s*\/>/);
 });
 
 test('la barra lateral acepta navegación del panel sin cambiar los menús existentes', async () => {
@@ -63,13 +79,14 @@ test('el hook del perfil maneja carga, error y reintento', async () => {
 test('el panel presenta estados y datos devueltos por el perfil', async () => {
   const panel = await readProjectFile('./pages/StudentPanel.jsx');
 
-  assert.match(panel, /useStudentProfile/);
-  assert.match(panel, /loading/);
-  assert.match(panel, /role="alert"/);
+  const shell = await readProjectFile('./components/StudentShell.jsx');
+
+  assert.match(shell, /useStudentProfile/);
+  assert.match(shell, /loading/);
+  assert.match(shell, /role="alert"/);
   assert.match(panel, /student\.nombre/);
-  assert.match(panel, /student\.email/);
-  assert.ok(panel.indexOf('if (loading)') < panel.indexOf('<ResponsiveSidebar'));
-  assert.ok(panel.indexOf('if (error || !student)') < panel.indexOf('<ResponsiveSidebar'));
+  assert.ok(shell.indexOf('if (loading)') < shell.indexOf('<ResponsiveSidebar'));
+  assert.ok(shell.indexOf('if (error || !student)') < shell.indexOf('<ResponsiveSidebar'));
 });
 
 test('el perfil debe ser válido antes de liberar el panel', async () => {
@@ -83,6 +100,7 @@ test('el perfil debe ser válido antes de liberar el panel', async () => {
 test('profesores y administradores se desvían a sus rutas propias', () => {
   assert.equal(roleUtils.getDefaultRoute({ rol: 'ROLE_PROFESOR' }), '/dashboard');
   assert.equal(roleUtils.getDefaultRoute({ rol: 'ROLE_ADMIN' }), '/usuarios');
+  assert.equal(roleUtils.getDefaultRoute({ rol: 'ROLE_ALUMNO' }), '/alumnos/panel');
 });
 
 test('ProtectedRoute redirige cualquier rol distinto de ROLE_ALUMNO a su inicio', async () => {

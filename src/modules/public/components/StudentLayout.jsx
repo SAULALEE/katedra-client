@@ -53,7 +53,7 @@ function StudentHeader({ auth = false }) {
 
   const current = (path) => location.pathname === path;
   const actions = studentSignedIn
-    ? [{ label: 'Mi cuenta', to: '/alumnos/mi-cuenta', variant: 'primary', current: current('/alumnos/mi-cuenta') }]
+    ? [{ label: 'Mi panel', to: '/alumnos/panel', variant: 'primary', current: current('/alumnos/panel') }]
     : [
       { label: 'Acceder', to: '/alumnos/iniciar-sesion', variant: 'ghost', current: current('/alumnos/iniciar-sesion') },
       { label: 'Registrarse', to: '/alumnos/crear-cuenta', variant: 'primary', current: current('/alumnos/crear-cuenta') },
@@ -83,7 +83,7 @@ function StudentHeader({ auth = false }) {
       <div id="sl-site-mobile-nav" className="sl-site-mobile-nav" style={MENU_PANEL_STYLE} hidden={!open}>
         {SECTION_LINKS.map(({ label, to }) => <Link key={to} to={to} onClick={() => setOpen(false)}>{label}</Link>)}
         <button type="button" onClick={() => { setOpen(false); setSearchOpen(true); }}>Buscar en Alumnos <Search size={17} aria-hidden="true" /></button>
-        {studentSignedIn ? <Link to="/alumnos/mi-cuenta" onClick={() => setOpen(false)}>Mi cuenta</Link> : <>
+        {studentSignedIn ? <Link to="/alumnos/panel" onClick={() => setOpen(false)}>Mi panel</Link> : <>
           <Link to="/alumnos/iniciar-sesion" onClick={() => setOpen(false)}>Acceder</Link>
           <Link to="/alumnos/crear-cuenta" onClick={() => setOpen(false)}>Registrarse</Link>
         </>}

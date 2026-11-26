@@ -40,7 +40,7 @@ export const getDefaultRoute = (user) => {
   const role = getUserRole(user);
   if (role === 'ROLE_ADMIN') return '/usuarios';
   if (role === 'ROLE_PROFESOR') return '/dashboard';
-  if (role === 'ROLE_ALUMNO') return '/alumnos/mi-cuenta';
+  if (role === 'ROLE_ALUMNO') return '/alumnos/panel';
   return '/alumnos';
 };
 
